@@ -1,4 +1,4 @@
-﻿CODEX PILL 2.1 — AJOUTS DU 2 NOVEMBRE 2026
+﻿SABLIER 2.1 — AJOUTS DU 2 NOVEMBRE 2026
 
 - Case de masquage de console persistante, cochée par défaut.
 - Bootstrap qui crée le processus du widget sans console.
@@ -33,7 +33,7 @@ Notification Windows : https://learn.microsoft.com/en-us/dotnet/api/system.windo
 
 HISTORIQUE DE LA VERSION 2.0
 
-CODEX PILL 2.0 — NOTES TECHNIQUES
+SABLIER 2.0 — NOTES TECHNIQUES
 Version préparée le 1 novembre 2026
 
 PÉRIMÈTRE
@@ -135,7 +135,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-ReaderLifec
 
 Ces tests utilisent uniquement leurs propres dossiers temporaires.
 Pour le test natif de démarrage et de construction WPF :
-Diagnostic Codex Pill.cmd
+Diagnostic Sablier.cmd
 
 SOURCES PRIMAIRES CONSULTÉES
 

@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 <#
-  Codex Pill control process. No network access and no broad PowerShell kill.
+  Sablier control process. No network access and no broad PowerShell kill.
   Force-stop requires a live process handle, exact script argument and start time.
 #>
 [CmdletBinding()]
@@ -13,7 +13,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $controlRoot = $PSScriptRoot
 $mainScript = [IO.Path]::GetFullPath((Join-Path $controlRoot 'codex-pill.ps1'))
-$appDirectory = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'CodexPill'
+$appDirectory = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Sablier'
+# Tant que Sablier n'a pas été relancé, ses réglages sont encore dans l'ancien dossier de Codex Pill.
+$legacyAppDirectory = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'CodexPill'
+if (-not [IO.Directory]::Exists($appDirectory) -and [IO.Directory]::Exists($legacyAppDirectory)) { $appDirectory = $legacyAppDirectory }
 $instancePath = Join-Path $appDirectory 'instance.json'
 $errorLog = Join-Path $appDirectory 'error.log'
 $windowsPowerShell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
@@ -186,11 +189,11 @@ function Invoke-Stop {
     }
     if ($proof) {
         Stop-ProvenProcess -Proof $proof -StopWasSignaled $signaled
-        Write-ControlMessage 'Codex Pill est ferme.'
+        Write-ControlMessage 'Sablier est ferme.'
         return
     }
     if ($signaled) {
-        Write-ControlMessage 'Demande de fermeture envoyee a Codex Pill.'
+        Write-ControlMessage 'Demande de fermeture envoyee a Sablier.'
         return
     }
     # This compatibility path only accepts the exact script beside this launcher.
@@ -198,7 +201,7 @@ function Invoke-Stop {
     $legacy = @(Get-LegacyCandidates -ExactScriptPath $mainScript)
     foreach ($old in $legacy) { Stop-ProvenProcess -Proof $old -StopWasSignaled $false }
     if ($legacy.Count -gt 0) { Write-ControlMessage 'Ancienne instance de ce dossier fermee.' }
-    else { Write-ControlMessage 'Aucune instance de Codex Pill active dans ce dossier.' }
+    else { Write-ControlMessage 'Aucune instance de Sablier active dans ce dossier.' }
 }
 
 function Invoke-LegacyCleanup {
@@ -232,7 +235,7 @@ function Invoke-LegacyCleanup {
 }
 
 function Invoke-Diagnostic {
-    Write-Host 'CODEX PILL - DIAGNOSTIC' -ForegroundColor Cyan
+    Write-Host 'SABLIER - DIAGNOSTIC' -ForegroundColor Cyan
     Write-Host ('Dossier : {0}' -f $controlRoot)
     Write-Host ('PowerShell : {0} / {1} bits / {2}' -f $PSVersionTable.PSVersion, ([IntPtr]::Size * 8), [Threading.Thread]::CurrentThread.ApartmentState)
     Write-Host ('Parametres et erreurs : {0}' -f $appDirectory)

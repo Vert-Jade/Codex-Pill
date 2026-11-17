@@ -1,4 +1,4 @@
-﻿# Codex Pill - read-only local rollout reader. Windows PowerShell 5.1 compatible.
+﻿# Sablier - read-only local rollout reader. Windows PowerShell 5.1 compatible.
 # This file has no UI, network calls, credentials access, or global reader state.
 
 function Get-CPProperty {

@@ -1,4 +1,4 @@
-﻿# Codex Pill notification-area integration. Windows PowerShell 5.1.
+﻿# Sablier notification-area integration. Windows PowerShell 5.1.
 # Dot-source after WPF, System.Windows.Forms and System.Drawing are loaded.
 # Hiding the main window is deliberately distinct from closing the app.
 
@@ -89,7 +89,7 @@ function Invoke-PillTrayAction {
     try { & $Action }
     catch {
         Write-PillLog $_
-        [void][Windows.MessageBox]::Show('Cette action ne peut pas être effectuée. Consulte le journal de Codex Pill.', 'Codex Pill')
+        [void][Windows.MessageBox]::Show('Cette action ne peut pas être effectuée. Consulte le journal de Sablier.', 'Sablier')
     } finally {
         if (-not $script:PillExiting) { Update-PillTray }
     }
@@ -129,7 +129,7 @@ function Update-PillTray {
     $script:PillTray.Items.Provider.Text = 'Suivi : ' + $providerName
     $script:PillTray.Items.ProviderCodex.Checked = $providerName -eq 'Codex'
     $script:PillTray.Items.ProviderClaude.Checked = $providerName -eq 'Claude'
-    $script:PillTray.Notify.Text = if ($widgetVisible) { 'Codex Pill - ' + $providerName + ' - double-clic : afficher' } else { 'Codex Pill - ' + $providerName + ' - actif en arrière-plan' }
+    $script:PillTray.Notify.Text = if ($widgetVisible) { 'Sablier - ' + $providerName + ' - double-clic : afficher' } else { 'Sablier - ' + $providerName + ' - actif en arrière-plan' }
     # Keep both menus consistent without firing their Click event again.
     if ($null -ne $script:PillUi.Controls.PillSurface.ContextMenu) {
         foreach ($entry in $script:PillUi.Controls.PillSurface.ContextMenu.Items) {
@@ -260,7 +260,7 @@ function New-PillTray {
             }
         } -Checkable
         [void]$menuObject.Items.Add([Windows.Forms.ToolStripSeparator]::new())
-        $script:PillTray.Items.Quit = Add-PillTrayMenuItem $menuObject 'Quitter Codex Pill' {
+        $script:PillTray.Items.Quit = Add-PillTrayMenuItem $menuObject 'Quitter Sablier' {
             Invoke-PillTrayAction { $script:PillUi.Main.Close() }
         }
         $menuObject.Add_Opening({ if (-not $script:PillExiting) { Update-PillTray } })
@@ -275,7 +275,7 @@ function New-PillTray {
         $notificationIcon = [Windows.Forms.NotifyIcon]::new()
         $script:PillTray.Notify = $notificationIcon
         $notificationIcon.Icon = $script:PillTray.Icon
-        $notificationIcon.Text = 'Codex Pill'
+        $notificationIcon.Text = 'Sablier'
         $notificationIcon.ContextMenuStrip = $menuObject
         $notificationIcon.Add_MouseDoubleClick({
             param($senderObject, $mouseEvent)

@@ -1,11 +1,13 @@
 <div align="center">
 
-# Codex Pill
+# Sablier
 
 **Vos quotas Codex et Claude restants, toujours sous les yeux.**
 
 Un widget de bureau discret pour Windows qui affiche en permanence ce qu'il vous reste
 sur la session de 5 heures et sur la semaine, sans ouvrir aucune application.
+
+*Anciennement Codex Pill.*
 
 [![Télécharger](https://img.shields.io/github/v/release/Vert-Jade/Codex-Pill?label=T%C3%A9l%C3%A9charger&color=6FD6B0&style=for-the-badge)](https://github.com/Vert-Jade/Codex-Pill/releases/latest)
 &nbsp;
@@ -15,19 +17,19 @@ sur la session de 5 heures et sur la semaine, sans ouvrir aucune application.
 
 <br>
 
-![Codex Pill : la pastille et son panneau de détails](docs/apercu.png)
+![Sablier : la pastille et son panneau de détails](docs/apercu.png)
 
 </div>
 
 ---
 
-## Pourquoi Codex Pill ?
+## Pourquoi Sablier ?
 
 Les abonnements Codex et Claude limitent l'usage par fenêtres glissantes : une **session
 de 5 heures** et une **limite hebdomadaire**. Savoir où vous en êtes oblige d'ouvrir une
 page, de taper `/usage` ou d'attendre le message « limite atteinte » au pire moment.
 
-Codex Pill place une petite pastille dans un coin de l'écran. Un coup d'œil suffit pour
+Sablier place une petite pastille dans un coin de l'écran. Un coup d'œil suffit pour
 savoir ce qu'il vous reste et quand le compteur repart à zéro.
 
 ## Fonctionnalités
@@ -74,12 +76,12 @@ quota devient bas.*
 1. Téléchargez **`Codex-Pill-x.y.z.zip`** depuis la
    [dernière version](https://github.com/Vert-Jade/Codex-Pill/releases/latest).
 2. Extrayez **tout** le ZIP dans un dossier que vous conserverez, par exemple
-   `Documents\Codex Pill`. Ne lancez pas les fichiers depuis l'intérieur du ZIP.
-3. Double-cliquez sur **`Creer raccourci bureau.cmd`** : un raccourci « Codex Pill » avec
+   `Documents\Sablier`. Ne lancez pas les fichiers depuis l'intérieur du ZIP.
+3. Double-cliquez sur **`Creer raccourci bureau.cmd`** : un raccourci « Sablier » avec
    son logo apparaît sur le Bureau, OneDrive compris.
 4. Lancez le raccourci.
 
-> Pour mettre à jour, quittez l'ancienne version (clic droit › Quitter Codex Pill), puis
+> Pour mettre à jour, quittez l'ancienne version (clic droit › Quitter Sablier), puis
 > remplacez les fichiers du dossier. Vos préférences sont conservées.
 
 **Configuration requise** : Windows 10 ou 11, avec Codex et/ou Claude Code utilisés sur ce PC.
@@ -102,14 +104,14 @@ Choisissez l'IA à suivre en haut du panneau. Ce choix est mémorisé.
 
 ### Codex
 
-Codex Pill lit les journaux de session que Codex écrit sur votre PC
+Sablier lit les journaux de session que Codex écrit sur votre PC
 (`%USERPROFILE%\.codex\sessions`, ou `CODEX_HOME` s'il est défini), **en lecture seule et
 sans réseau**. Les valeurs sont les dernières mesures de quota présentes dans ces
 journaux. Une mesure ancienne est signalée comme telle.
 
 ### Claude
 
-Il n'y a rien à configurer. Codex Pill interroge toutes les 60 secondes le service d'usage
+Il n'y a rien à configurer. Sablier interroge toutes les 60 secondes le service d'usage
 de votre compte Claude, celui qu'utilise la commande `/usage` de Claude Code. Il réutilise
 pour cela la connexion déjà enregistrée par Claude Code sur ce PC
 (`%USERPROFILE%\.claude\.credentials.json`) :
@@ -130,16 +132,16 @@ En option, le menu propose d'activer la **barre de statut officielle** de Claude
 terminal. Elle sert de seconde source, et la mesure la plus récente des deux l'emporte.
 Détails : [`docs/Suivi-Claude-Code.txt`](docs/Suivi-Claude-Code.txt).
 
-> Codex Pill ne déduit jamais un quota à partir des tokens. Une valeur inconnue s'affiche
+> Sablier ne déduit jamais un quota à partir des tokens. Une valeur inconnue s'affiche
 > « — », et une échéance passée n'est jamais transformée en « 100 % disponibles ».
 
 ## Dépannage
 
-- **Diagnostic** : lancez `Diagnostic Codex Pill.cmd`. Il vérifie les scripts, construit
+- **Diagnostic** : lancez `Diagnostic Sablier.cmd`. Il vérifie les scripts, construit
   l'interface et lit les données, sans démarrer un second widget.
 - **Journal** : `%APPDATA%\CodexPill\error.log` (clic droit › Ouvrir le journal des erreurs).
 - **Préférences** : `%APPDATA%\CodexPill\settings.json`.
-- **Arrêter** : clic droit › Quitter, ou `Arreter Codex Pill.vbs`.
+- **Arrêter** : clic droit › Quitter, ou `Arreter Sablier.vbs`.
 - **Pastille introuvable** : clic droit sur l'icône de notification › Replacer en haut à
   droite.
 
@@ -174,6 +176,6 @@ réseau.
 Code source sous [licence MIT](LICENSE) : libre et gratuit, y compris pour le modifier et
 le redistribuer.
 
-Codex Pill est un outil indépendant, sans lien avec OpenAI ni Anthropic. Les logos OpenAI
+Sablier est un outil indépendant, sans lien avec OpenAI ni Anthropic. Les logos OpenAI
 et Claude servent uniquement à identifier le service suivi et restent la propriété de
 leurs titulaires ([sources](assets/providers/Sources.txt)).

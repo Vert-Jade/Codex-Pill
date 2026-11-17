@@ -1,18 +1,18 @@
-﻿CODEX PILL 2.2
+﻿SABLIER 2.3 (anciennement Codex Pill)
 Suivi discret de Codex et de Claude Code pour Windows
 
 INSTALLATION ET RACCOURCI BUREAU
 
 1. Extrais TOUT le ZIP dans un dossier que tu conserveras, par exemple
-   Documents\Codex-Pill. Ne lance pas les fichiers à l'intérieur du ZIP.
+   Documents\Sablier. Ne lance pas les fichiers à l'intérieur du ZIP.
 2. Pour mettre à jour une ancienne version, quitte-la d'abord depuis la
    pastille ou l'icône près de l'horloge, puis remplace les fichiers du dossier.
    Les préférences existantes sont conservées dans le profil Windows.
 3. Double-clique sur « Creer raccourci bureau.cmd ».
-   Cela crée le vrai raccourci « Codex Pill » sur ton Bureau, avec son logo.
+   Cela crée le vrai raccourci « Sablier » sur ton Bureau, avec son logo.
    Le chemin est calculé sur ton PC, y compris avec un Bureau OneDrive.
-4. Lance le raccourci. Tu peux aussi utiliser « Lancer Codex Pill.vbs » ou,
-   si VBScript est indisponible, « Lancer Codex Pill.cmd ».
+4. Lance le raccourci. Tu peux aussi utiliser « Lancer Sablier.vbs » ou,
+   si VBScript est indisponible, « Lancer Sablier.cmd ».
 
 Aucun droit administrateur ni logiciel supplémentaire pour le widget.
 Il utilise Windows PowerShell et WPF intégrés. Si tu déplaces le dossier,
@@ -106,7 +106,7 @@ laisser dans cette zone ou le déplacer dans la partie visible.
 - Clic droit sur l'icône : afficher, masquer, ouvrir les détails, changer l'IA,
   masquer la console, régler le premier plan ou quitter complètement.
 - La croix du panneau ferme uniquement les détails.
-- Quitter Codex Pill ferme le programme et retire l'icône de notification.
+- Quitter Sablier ferme le programme et retire l'icône de notification.
 
 AUTRES COMMANDES
 
@@ -123,14 +123,14 @@ serveurs d'IA et ne force pas une nouvelle mesure côté fournisseur.
 
 DÉPANNAGE
 
-Lance « Diagnostic Codex Pill.cmd ». Il vérifie les scripts et construit les
+Lance « Diagnostic Sablier.cmd ». Il vérifie les scripts et construit les
 contrôles Windows sans lancer un deuxième widget persistant.
 Journal : %APPDATA%\CodexPill\error.log
 Préférences : %APPDATA%\CodexPill\settings.json
 
-Arrêt depuis le dossier : Arreter Codex Pill.vbs ou Arreter Codex Pill.cmd.
+Arrêt depuis le dossier : Arreter Sablier.vbs ou Arreter Sablier.cmd.
 Anciennes versions encore actives : Nettoyer ancienne version.cmd permet de
-choisir uniquement les instances identifiées de Codex Pill à fermer.
+choisir uniquement les instances identifiées de Sablier à fermer.
 
 PARTAGER LE PROGRAMME
 

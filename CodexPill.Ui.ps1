@@ -45,7 +45,7 @@ function New-PillUi {
     # La pastille est un rond (une seule fenêtre de quota) ou un « 8 » horizontal
     # (session 5 h et semaine). Sa silhouette est calculée par Set-PillShape.
     $mainXaml = @'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Codex Pill" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" SizeToContent="WidthAndHeight" UseLayoutRounding="True" SnapsToDevicePixels="True">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Sablier" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" SizeToContent="WidthAndHeight" UseLayoutRounding="True" SnapsToDevicePixels="True">
  <!-- RESOURCES -->
  <Grid><Grid.LayoutTransform><ScaleTransform x:Name="PillScale" ScaleX="1" ScaleY="1"/></Grid.LayoutTransform>
  <Grid x:Name="PillSurface" Margin="16" Opacity="0.94" Cursor="Hand" ToolTipService.InitialShowDelay="500" AutomationProperties.Name="Quotas restants. Cliquer pour les détails, faire glisser pour déplacer.">
@@ -82,7 +82,7 @@ function New-PillUi {
      </Border>
 '@
     $detailXaml = @'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Codex Pill · Détails" Width="376" SizeToContent="Height" MaxHeight="720" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize" ShowInTaskbar="False" UseLayoutRounding="True" SnapsToDevicePixels="True">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Sablier · Détails" Width="376" SizeToContent="Height" MaxHeight="720" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize" ShowInTaskbar="False" UseLayoutRounding="True" SnapsToDevicePixels="True">
  <!-- RESOURCES -->
  <Border x:Name="DetailSurface" Margin="14" CornerRadius="18" BorderThickness="1">
   <Border.RenderTransform><TranslateTransform x:Name="DetailShift"/></Border.RenderTransform>
@@ -94,7 +94,7 @@ function New-PillUi {
     <Grid x:Name="DetailHeader"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <Border Width="34" Height="34" CornerRadius="10" Background="#202127" BorderBrush="#2E3037" BorderThickness="1" VerticalAlignment="Center"><Image x:Name="DetailLogo" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
      <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
-      <TextBlock Text="Codex Pill" FontSize="14.5" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}"/>
+      <TextBlock Text="Sablier" FontSize="14.5" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}"/>
       <StackPanel Orientation="Horizontal" Margin="0,3,0,0"><Ellipse x:Name="DetailStatusDot" Width="6" Height="6" Fill="#4FD18B" VerticalAlignment="Center" Margin="0,1,6,0"/><TextBlock x:Name="StatusText" Text="Lecture des données…" FontSize="11" Foreground="#9296A0" TextTrimming="CharacterEllipsis"/></StackPanel>
      </StackPanel>
      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
@@ -123,7 +123,7 @@ function New-PillUi {
     <TextBlock x:Name="ActivityNote" Text="" FontSize="10" Foreground="#686C77" TextWrapping="Wrap" Margin="2,10,2,14"/>
     <Border Background="#24252A" Height="1" Margin="-18,0"/>
     <Grid Margin="0,11,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-     <StackPanel VerticalAlignment="Center" Margin="2,0,0,0"><TextBlock x:Name="SourceLabel" Text="" FontSize="10.5" Foreground="#8D919B" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="VersionLabel" Text="Codex Pill" FontSize="9.5" Foreground="#5B5F69" Margin="0,2,0,0"/></StackPanel>
+     <StackPanel VerticalAlignment="Center" Margin="2,0,0,0"><TextBlock x:Name="SourceLabel" Text="" FontSize="10.5" Foreground="#8D919B" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="VersionLabel" Text="Sablier" FontSize="9.5" Foreground="#5B5F69" Margin="0,2,0,0"/></StackPanel>
      <Button x:Name="RefreshButton" Grid.Column="1" Style="{StaticResource OutlineButton}" FontSize="11" Padding="11,6" ToolTip="Relire les mesures maintenant. Ne consomme aucune requête IA."><StackPanel Orientation="Horizontal"><Path Width="12" Height="12" Data="M 10.2 6 A 4.2 4.2 0 1 1 8.97 3.03 M 9.4 0.9 L 9.4 3.4 L 6.9 3.4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Text="Actualiser" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"/></StackPanel></Button>
     </Grid>
    </StackPanel>
@@ -156,7 +156,7 @@ function New-PillUi {
     foreach ($controlName in @('DetailSurface','DetailShift','DetailScroll','DetailHeader','DetailLogo','HideWidgetButton','CloseDetailButton','CodexOption','ClaudeOption','CodexChoiceLogo','ClaudeChoiceLogo','PlanBadge','PlanText','ClaudeSetupPanel','ClaudeSetupText','EnableClaudeButton','DetailStatusDot','StatusText','NoticePanel','NoticeText','CardsGrid','SecondaryColumn','ActivityRows','ActivityNote','SourceLabel','VersionLabel','RefreshButton')) {
         $view.Controls[$controlName] = $detailWindow.FindName($controlName)
     }
-    $view.Controls.VersionLabel.Text = 'Codex Pill ' + $script:PillVersion
+    $view.Controls.VersionLabel.Text = 'Sablier ' + $script:PillVersion
     $logoPath = Join-Path $script:PillDirectory 'assets\CodexPill.png'
     if (Test-Path -LiteralPath $logoPath -PathType Leaf) {
         $logoStream = $null
@@ -846,13 +846,13 @@ function Connect-PillUi {
         } catch {
             $senderObject.IsChecked = $previousConsolePreference
             Write-PillLog $_
-            [void][Windows.MessageBox]::Show('La fenêtre de commande ne peut pas être modifiée. Consulte le journal depuis le menu.', 'Codex Pill')
+            [void][Windows.MessageBox]::Show('La fenêtre de commande ne peut pas être modifiée. Consulte le journal depuis le menu.', 'Sablier')
         }
     } -Checkable -Checked $script:PillSettings.HideConsole)
     [void](Add-PillMenuItem $contextMenu 'Démarrer avec Windows' {
         param($senderObject, $clickEvent)
         try { Set-PillStartup -Enabled ([bool]$senderObject.IsChecked) }
-        catch { $senderObject.IsChecked = -not $senderObject.IsChecked; Write-PillLog $_; [void][Windows.MessageBox]::Show("Le raccourci de démarrage n’a pas pu être modifié.", 'Codex Pill') }
+        catch { $senderObject.IsChecked = -not $senderObject.IsChecked; Write-PillLog $_; [void][Windows.MessageBox]::Show("Le raccourci de démarrage n’a pas pu être modifié.", 'Sablier') }
     } -Checkable -Checked (Test-Path -LiteralPath $script:PillStartupLink))
     [void]$contextMenu.Items.Add([Windows.Controls.Separator]::new())
     # Trois tailles au choix (le modèle de menu n'affiche pas de sous-menus).
@@ -873,7 +873,7 @@ function Connect-PillUi {
     $script:PillUi.Controls.ClaudeDisableMenu = Add-PillMenuItem $contextMenu 'Désactiver la barre de statut Claude Code' { Disable-PillClaudeTracking }
     [void](Add-PillMenuItem $contextMenu 'Ouvrir le journal des erreurs' { Open-PillErrorLog })
     [void]$contextMenu.Items.Add([Windows.Controls.Separator]::new())
-    [void](Add-PillMenuItem $contextMenu 'Quitter Codex Pill' { $script:PillUi.Main.Close() })
+    [void](Add-PillMenuItem $contextMenu 'Quitter Sablier' { $script:PillUi.Main.Close() })
     $contextMenu.Add_Opened({ Update-PillProviderControls; Update-PillTray })
     $script:PillUi.Controls.PillSurface.ContextMenu = $contextMenu
     Set-PillScale (Get-PillScale)
