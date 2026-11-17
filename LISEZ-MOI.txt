@@ -34,8 +34,9 @@ vif sous 10 % (anneau lumineux et nombre en rouge).
 LA PASTILLE
 
 La pastille est un rond à la couleur de l'IA suivie (bleu électrique pour
-Codex, terracotta pour Claude). Le pourcentage restant est au centre, la durée de la
-fenêtre (5 H ou 7 J) juste en dessous, et l'anneau se vide à l'usage.
+Codex, terracotta pour Claude). Le pourcentage restant est au centre, le temps
+restant avant la réinitialisation (par exemple 2H14 ou 3J 7H) juste en dessous,
+et l'anneau se vide à l'usage.
 Quand l'IA fournit deux limites, comme Claude (session de 5 h et semaine),
 deux ronds accolés forment un « 8 » : 5 h à gauche, 7 j à droite.
 Un petit point n'apparaît sur le rond que s'il y a quelque chose à signaler

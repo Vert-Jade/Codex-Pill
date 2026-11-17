@@ -260,6 +260,17 @@ function Format-PillDuration {
     return ('{0} min' -f $minutesCount)
 }
 
+function Format-PillCountdown {
+    # Temps restant avant la réinitialisation, assez court pour tenir sous le nombre du rond :
+    # « 3J 8H », « 2H14 », « 45 MIN ».
+    param([double]$Seconds)
+    if ($Seconds -le 0) { return '' }
+    $minutesCount = [int][Math]::Ceiling($Seconds / 60)
+    if ($minutesCount -ge 1440) { return ('{0}J {1}H' -f [int][Math]::Floor($minutesCount / 1440), [int][Math]::Floor(($minutesCount % 1440) / 60)) }
+    if ($minutesCount -ge 60) { return ('{0}H{1:00}' -f [int][Math]::Floor($minutesCount / 60), ($minutesCount % 60)) }
+    return ('{0} MIN' -f $minutesCount)
+}
+
 function Format-PillWindow {
     param($WindowData, [string]$Fallback, [switch]$Short)
     if ($null -eq $WindowData -or $null -eq $WindowData.WindowMinutes -or $WindowData.WindowMinutes -le 0) { return $Fallback }
@@ -305,8 +316,15 @@ function Set-PillMeter {
     param([string]$Prefix, $WindowData, [string]$Fallback)
     $viewControls = $script:PillUi.Controls
     $windowState = Get-PillWindowState $WindowData
-    # Sous le nombre du rond : durée courte (« 5 H », « 7 J »), rien tant qu'elle est inconnue.
-    $viewControls[$Prefix + 'Label'].Text = Format-PillWindow $WindowData '' -Short
+    # Sous le nombre du rond : temps restant avant la réinitialisation (« 2H14 », « 3J 8H »).
+    # Sans échéance connue, on retombe sur la durée de la fenêtre (« 5 H », « 7 J ») ;
+    # échéance passée ou mesure absente : rien.
+    $labelText = ''
+    if ($windowState -eq 'Ready' -or $windowState -eq 'Stale') {
+        if ($null -ne $WindowData.ResetAt) { $labelText = Format-PillCountdown (([DateTimeOffset]$WindowData.ResetAt - [DateTimeOffset]::UtcNow).TotalSeconds) }
+        else { $labelText = Format-PillWindow $WindowData '' -Short }
+    }
+    $viewControls[$Prefix + 'Label'].Text = $labelText
     $viewControls[$Prefix + 'Label'].Visibility = if ($viewControls[$Prefix + 'Label'].Text) { 'Visible' } else { 'Collapsed' }
     $viewControls[$Prefix + 'Title'].Text = Format-PillWindow $WindowData $Fallback
     $numberText = '—'; $unitText = ''; $remainingFraction = 0.0; $isCritical = $false
