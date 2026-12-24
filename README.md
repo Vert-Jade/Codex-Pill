@@ -104,10 +104,13 @@ Choisissez l'IA à suivre en haut du panneau. Ce choix est mémorisé.
 
 ### Codex
 
-Riserva lit les journaux de session que Codex écrit sur votre PC
-(`%USERPROFILE%\.codex\sessions`, ou `CODEX_HOME` s'il est défini), **en lecture seule et
-sans réseau**. Les valeurs sont les dernières mesures de quota présentes dans ces
-journaux. Une mesure ancienne est signalée comme telle.
+Toutes les 2 minutes, Riserva demande le quota réel du compte connecté au programme Codex
+déjà installé sur votre PC (extension VS Code, application ou terminal). C'est Codex qui
+interroge OpenAI avec sa propre connexion : Riserva ne lit et n'envoie aucun jeton.
+
+En secours, Riserva lit les journaux de session de Codex (`%USERPROFILE%\.codex\sessions`,
+ou `CODEX_HOME` s'il est défini), **en lecture seule**. La mesure la plus récente l'emporte,
+et une mesure ancienne est signalée comme telle.
 
 ### Claude
 

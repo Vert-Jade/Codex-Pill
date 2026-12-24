@@ -13,7 +13,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$script:PillVersion = '2.4.0'
+$script:PillVersion = '2.4.1'
 $script:PillScriptPath = $PSCommandPath
 $script:PillDirectory = $PSScriptRoot
 $script:PillDemoMode = [bool]$Demo

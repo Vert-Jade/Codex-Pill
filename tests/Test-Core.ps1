@@ -144,6 +144,26 @@ try {
         Assert-CP ($null -ne $pressureSnapshot.Primary -and $pressureSnapshot.Primary.UsedPercent -eq 79 -and $updates -le 4) "The latest final quota is available within four bounded updates (observed: $updates)."
         Assert-CP ($pressureReader.Diagnostics.ReadBytes -le ($updates * ((1024 * 1024) + (64 * 1024)))) 'The prioritized startup still respects its per-update byte budget plus header.'
     } finally { Close-CodexPillReader $pressureReader }
+    # Une limite ancienne (autre abonnement) ne doit pas accompagner une mesure plus récente.
+    $mixRoot = Join-Path $testRoot 'melange'
+    [void][IO.Directory]::CreateDirectory((Join-Path $mixRoot 'sessions'))
+    $mixNow = [DateTimeOffset]::UtcNow
+    $oldRecord = New-TestRecord $mixNow.AddDays(-6) (New-TestWindow 10 $mixNow.AddHours(2)) (New-TestWindow 40 $mixNow.AddDays(1) 10080)
+    $oldRecord = $oldRecord.Replace('"rate_limits":{', '"rate_limits":{"plan_type":"prolite",')
+    $newRecord = New-TestRecord $mixNow.AddMinutes(-5) (New-TestWindow 91 $mixNow.AddDays(20) 43200) $null
+    $newRecord = $newRecord.Replace('"rate_limits":{', '"rate_limits":{"plan_type":"free",')
+    [IO.File]::WriteAllText((Join-Path $mixRoot 'sessions/rollout-melange.jsonl'), $oldRecord + $newRecord, $encoding)
+    $mixReader = New-CodexPillReader -CodexHome $mixRoot
+    try {
+        Update-TestReader $mixReader 2
+        $mixSnapshot = Get-CodexPillSnapshot $mixReader
+        Assert-CP ($mixSnapshot.Primary.UsedPercent -eq 91 -and $null -eq $mixSnapshot.Secondary) 'La limite d''un ancien abonnement est écartée de la dernière mesure.'
+        # Réponse relevée auprès de Codex : elle remplace la mesure plus ancienne des journaux.
+        $answer = '{"rateLimits":{"limitId":"codex","primary":{"usedPercent":100,"windowDurationMins":43200,"resetsAt":4102444800},"secondary":null,"planType":"free"}}' | ConvertFrom-Json
+        $mixReader.AccountRecord = ConvertFrom-CPAccountLimits $answer $mixNow
+        $mixSnapshot = Get-CodexPillSnapshot $mixReader
+        Assert-CP ($mixSnapshot.Source -eq 'Account' -and $mixSnapshot.Primary.RemainingPercent -eq 0 -and $mixSnapshot.Plan -eq 'Gratuit') 'Le quota réel du compte remplace une mesure de journal plus ancienne.'
+    } finally { Close-CodexPillReader $mixReader }
     Write-Output "$passed checks passed."
 } finally {
     Close-CodexPillReader $reader

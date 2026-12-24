@@ -653,6 +653,8 @@ function Update-PillUi {
             $statusColor = $script:PillUi.Theme.Warning
             $noticeMessage = if ($isClaude -and $apiError -eq 'LoginRequired') { "Dernière mesure connue : la connexion Claude Code de VS Code n’est plus valide. Tape /login dans Claude Code quand tu as un moment." }
                 elseif ($isClaude -and ($apiError -eq 'Expired' -or $apiError -eq 'Refreshing')) { "Dernière mesure connue : renouvellement de la connexion Claude en cours, nouvel essai automatique." }
+                elseif (-not $isClaude -and $apiError -eq 'NoExecutable') { 'Dernière mesure des journaux : Codex est introuvable sur ce PC, le quota réel du compte ne peut pas être lu.' }
+                elseif (-not $isClaude -and $apiError) { 'Dernière mesure connue : Codex ne répond pas, nouvel essai automatique.' }
                 else { 'Dernière mesure connue. La consommation sur un autre appareil peut ne pas encore apparaître ici.' }
         }
     }
@@ -667,7 +669,7 @@ function Update-PillUi {
     $viewControls.ClaudeSetupPanel.Visibility = if ($setupMessage) { 'Visible' } else { 'Collapsed' }
     $viewControls.SourceLabel.Text = if ($isClaude) {
         if ($quotaSource -eq 'StatusLine') { 'Source : barre de statut Claude Code' } else { 'Source : compte Claude (comme /usage)' }
-    } else { 'Source : journaux Codex locaux' }
+    } elseif ($quotaSource -eq 'Account') { 'Source : compte Codex' } else { 'Source : journaux Codex locaux' }
     $viewControls.SourceLabel.ToolTip = if ($isClaude) { $script:PillClaudeHome } else { $script:PillCodexHome }
     $tooltipText = $script:PillSettings.Provider + ' · quotas restants · ' + $statusMessage
     foreach ($windowEntry in @(@('Primary', $displayPrimary), @('Secondary', $displaySecondary))) {

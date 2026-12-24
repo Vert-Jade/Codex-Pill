@@ -55,6 +55,7 @@ function ConvertTo-CPWindow {
         ResetAt = ConvertTo-CPDate (Get-CPProperty $Value 'resets_at')
         WindowMinutes = $minutes
         ObservedAt = $ObservedAt
+        PlanType = ''
     }
 }
 
@@ -72,6 +73,12 @@ function New-CodexPillReader {
         ScanLastCompleted = [DateTimeOffset]::MinValue
         ScanStarted = $false
         Seeded = $false
+        Probe = $null
+        ProbeRead = $null
+        ProbeStartedAt = $null
+        CodexExecutable = $null
+        AccountRecord = $null
+        AccountError = ''
         ReadCursor = 0
         Buffer = New-Object byte[] (256 * 1024)
         InitialTailBytes = 1024 * 1024
@@ -183,6 +190,7 @@ function Read-CPLine {
     foreach ($name in @('Primary', 'Secondary')) {
         $window = ConvertTo-CPWindow (Get-CPProperty $limits $name.ToLowerInvariant()) $at
         if ($null -ne $window -and ($null -eq $Entry.$name -or $at -ge $Entry.$name.ObservedAt)) {
+            $window.PlanType = [string](Get-CPProperty $limits 'plan_type')
             $Entry.$name = $window
         }
     }
@@ -269,9 +277,119 @@ function Read-CPFile {
     return $Reader.Diagnostics.ReadBytes - $before
 }
 
+# --- Source principale : quota réel du compte connecté -----------------------
+# Codex fournit lui-même cette mesure (« app-server », lecture seule). Les journaux
+# ne contiennent que la valeur du dernier échange : ils ignorent la consommation
+# faite ailleurs et les changements de compte. Riserva ne lit jamais le jeton.
+function Get-CPCodexExecutable {
+    param([string]$CodexHome)
+    $candidates = New-Object Collections.ArrayList
+    $patterns = @(
+        (Join-Path $CodexHome '.sandbox-bin\codex.exe'),
+        (Join-Path $env:LOCALAPPDATA 'OpenAI\Codex\bin\*\codex.exe'),
+        (Join-Path $env:USERPROFILE '.vscode\extensions\openai.chatgpt-*\bin\*\codex.exe'),
+        (Join-Path $env:USERPROFILE '.cursor\extensions\openai.chatgpt-*\bin\*\codex.exe')
+    )
+    foreach ($pattern in $patterns) { foreach ($file in @(Get-Item -Path $pattern -ErrorAction SilentlyContinue)) { [void]$candidates.Add($file) } }
+    $command = Get-Command 'codex.exe' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($null -ne $command) { $file = Get-Item -LiteralPath $command.Source -ErrorAction SilentlyContinue; if ($null -ne $file) { [void]$candidates.Add($file) } }
+    $newest = $candidates | Where-Object { $_.Length -gt 1MB } | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+    if ($null -ne $newest) { return $newest.FullName }
+    return $null
+}
+
+function ConvertFrom-CPAccountLimits {
+    param($Result, [DateTimeOffset]$ObservedAt)
+    $limits = Get-CPProperty (Get-CPProperty $Result 'rateLimitsByLimitId') 'codex'
+    if ($null -eq $limits) { $limits = Get-CPProperty $Result 'rateLimits' }
+    if ($null -eq $limits) { return $null }
+    $windows = @{}
+    foreach ($name in @('primary', 'secondary')) {
+        $value = Get-CPProperty $limits $name
+        $windows[$name] = ConvertTo-CPWindow ([pscustomobject]@{
+            used_percent = Get-CPProperty $value 'usedPercent'
+            window_minutes = Get-CPProperty $value 'windowDurationMins'
+            resets_at = Get-CPProperty $value 'resetsAt'
+        }) $ObservedAt
+    }
+    if ($null -eq $windows.primary -and $null -eq $windows.secondary) { return $null }
+    return [pscustomobject]@{ Primary = $windows.primary; Secondary = $windows.secondary; ObservedAt = $ObservedAt; Plan = Format-CPPlan ([string](Get-CPProperty $limits 'planType')) }
+}
+
+function Format-CPPlan {
+    param([string]$PlanType)
+    switch ($PlanType.ToLowerInvariant()) {
+        '' { return '' }
+        'free' { return 'Gratuit' }
+        'prolite' { return 'Pro Lite' }
+        default { return (Get-Culture).TextInfo.ToTitleCase($PlanType) }
+    }
+}
+
+function Stop-CPAccountProbe {
+    param($Reader)
+    $process = $Reader.Probe
+    $Reader.Probe = $null; $Reader.ProbeRead = $null
+    if ($null -eq $process) { return }
+    try { $process.StandardInput.Close() } catch { }
+    try { if (-not $process.HasExited -and -not $process.WaitForExit(300)) { $process.Kill() } } catch { }
+    $process.Dispose()
+}
+
+function Start-CPAccountProbe {
+    param($Reader)
+    $process = New-Object Diagnostics.Process
+    $process.StartInfo.FileName = $Reader.CodexExecutable
+    $process.StartInfo.Arguments = 'app-server'
+    $process.StartInfo.UseShellExecute = $false
+    $process.StartInfo.CreateNoWindow = $true
+    $process.StartInfo.RedirectStandardInput = $true
+    $process.StartInfo.RedirectStandardOutput = $true
+    $process.StartInfo.EnvironmentVariables['CODEX_HOME'] = $Reader.CodexHome
+    [void]$process.Start()
+    $Reader.Probe = $process
+    foreach ($message in @(
+        '{"id":1,"method":"initialize","params":{"clientInfo":{"name":"riserva","title":"Riserva","version":"2.4.1"}}}',
+        '{"method":"initialized"}', '{"id":2,"method":"account/rateLimits/read"}')) { $process.StandardInput.WriteLine($message) }
+    $process.StandardInput.Flush()
+    $Reader.ProbeRead = $process.StandardOutput.ReadLineAsync()
+}
+
+function Update-CPAccountQuota {
+    # Jamais bloquant : la demande est lancée, puis relevée aux passages suivants.
+    param($Reader, [switch]$Force)
+    $now = [DateTimeOffset]::UtcNow
+    if (-not [IO.File]::Exists((Join-Path $Reader.CodexHome 'auth.json'))) { return }
+    try {
+        if ($null -eq $Reader.Probe) {
+            $gap = if ($Force) { 15 } else { 120 }
+            if ($null -ne $Reader.ProbeStartedAt -and ($now - $Reader.ProbeStartedAt).TotalSeconds -lt $gap) { return }
+            $Reader.ProbeStartedAt = $now
+            $Reader.CodexExecutable = Get-CPCodexExecutable $Reader.CodexHome
+            if ($null -eq $Reader.CodexExecutable) { $Reader.AccountError = 'NoExecutable'; return }
+            Start-CPAccountProbe $Reader
+            return
+        }
+        while ($null -ne $Reader.ProbeRead -and $Reader.ProbeRead.IsCompleted) {
+            $line = $Reader.ProbeRead.Result
+            if ($null -eq $line) { $Reader.AccountError = 'Unavailable'; Stop-CPAccountProbe $Reader; return }
+            if ($line.IndexOf('"id":2', [StringComparison]::Ordinal) -ge 0) {
+                $answer = ConvertFrom-Json -InputObject $line -ErrorAction Stop
+                $record = ConvertFrom-CPAccountLimits (Get-CPProperty $answer 'result') $now
+                if ($null -ne $record) { $Reader.AccountRecord = $record; $Reader.AccountError = '' } else { $Reader.AccountError = 'Unavailable' }
+                Stop-CPAccountProbe $Reader
+                return
+            }
+            $Reader.ProbeRead = $Reader.Probe.StandardOutput.ReadLineAsync()
+        }
+        if (($now - $Reader.ProbeStartedAt).TotalSeconds -ge 30) { $Reader.AccountError = 'Unavailable'; Stop-CPAccountProbe $Reader }
+    } catch { $Reader.AccountError = 'Unavailable'; Stop-CPAccountProbe $Reader }
+}
+
 function Update-CodexPillReader {
     [CmdletBinding()]
     param([Parameter(Mandatory = $true)]$Reader, [switch]$ForceScan)
+    Update-CPAccountQuota $Reader -Force:$ForceScan
     $Reader.RootExists = [IO.Directory]::Exists($Reader.SessionsPath)
     if (-not $Reader.RootExists) {
         if ($null -ne $Reader.ScanEnumerator) { $Reader.ScanEnumerator.Dispose(); $Reader.ScanEnumerator = $null }
@@ -389,6 +507,13 @@ function Copy-CPDisplayWindow {
     }
 }
 
+function Test-CPOutdatedWindow {
+    param($Window, $Newer)
+    if ($Window.ObservedAt -ge $Newer.ObservedAt) { return $false }
+    if ($null -ne $Window.ResetAt -and $Window.ResetAt -le $Newer.ObservedAt) { return $true }
+    return ($Window.PlanType -and $Newer.PlanType -and $Window.PlanType -ne $Newer.PlanType)
+}
+
 function Get-CodexPillSnapshot {
     [CmdletBinding()]
     param([Parameter(Mandatory = $true)]$Reader)
@@ -397,6 +522,7 @@ function Get-CodexPillSnapshot {
     $secondary = $null
     $activity = @()
     $lastUpdated = $null
+    $source = 'Journal'
     if ($Reader.RootExists) {
         $entries = @($Reader.Files.Values)
         foreach ($entry in $entries) {
@@ -409,9 +535,6 @@ function Get-CodexPillSnapshot {
             $primary.WindowMinutes -eq $secondary.WindowMinutes) {
             if ($primary.ObservedAt -ge $secondary.ObservedAt) { $secondary = $null } else { $primary = $null }
         }
-        foreach ($window in @($primary, $secondary)) {
-            if ($null -ne $window -and ($null -eq $lastUpdated -or $window.ObservedAt -gt $lastUpdated)) { $lastUpdated = $window.ObservedAt }
-        }
         $seen = @{}
         $activity = @($entries | Where-Object { $null -ne $_.LastActivity } | Sort-Object LastActivity -Descending | ForEach-Object {
             if (-not $seen.ContainsKey($_.SessionId)) {
@@ -422,11 +545,25 @@ function Get-CodexPillSnapshot {
             }
         } | Select-Object -First 8)
     }
+    foreach ($window in @($primary, $secondary)) {
+        if ($null -ne $window -and ($null -eq $lastUpdated -or $window.ObservedAt -gt $lastUpdated)) { $lastUpdated = $window.ObservedAt }
+    }
+    # Codex envoie parfois une seule des deux limites : l'autre reste alors valable, sauf si
+    # elle vient d'un autre abonnement ou d'une période déjà terminée à la dernière mesure.
+    if ($null -ne $primary -and $null -ne $secondary) {
+        if (Test-CPOutdatedWindow $primary $secondary) { $primary = $null }
+        elseif (Test-CPOutdatedWindow $secondary $primary) { $secondary = $null }
+    }
+    # La mesure la plus récente gagne : compte connecté ou journaux.
+    $account = $Reader.AccountRecord
+    if ($null -ne $account -and ($null -eq $lastUpdated -or $account.ObservedAt -ge $lastUpdated)) {
+        $primary = $account.Primary; $secondary = $account.Secondary; $lastUpdated = $account.ObservedAt; $source = 'Account'
+    }
     $primary = Copy-CPDisplayWindow $primary $now
     $secondary = Copy-CPDisplayWindow $secondary $now
     $status = 'Ready'
-    if (-not $Reader.RootExists) { $status = 'Missing' }
-    elseif ($Reader.Files.Count -eq 0) { $status = 'Empty' }
+    if (-not $Reader.RootExists -and $null -eq $account) { $status = 'Missing' }
+    elseif ($Reader.Files.Count -eq 0 -and $null -eq $account) { $status = 'Empty' }
     elseif ($null -eq $primary -and $null -eq $secondary) { $status = 'Waiting' }
     elseif (($null -eq $primary -or $primary.IsExpired) -and ($null -eq $secondary -or $secondary.IsExpired)) { $status = 'Expired' }
     $lastProject = ''
@@ -442,6 +579,9 @@ function Get-CodexPillSnapshot {
         LastSession = $lastSession
         Activity = $activity
         SourcePath = $Reader.SessionsPath
+        Source = $source
+        Plan = $(if ($source -eq 'Account') { $account.Plan } else { '' })
+        ApiError = $Reader.AccountError
         Diagnostics = [pscustomobject]@{
             FilesTracked = $Reader.Diagnostics.FilesTracked
             FilesDiscovered = $Reader.Diagnostics.FilesDiscovered
@@ -458,6 +598,7 @@ function Get-CodexPillSnapshot {
 
 function Close-CodexPillReader {
     param($Reader)
+    if ($null -ne $Reader) { Stop-CPAccountProbe $Reader }
     if ($null -ne $Reader -and $null -ne $Reader.ScanEnumerator) {
         $Reader.ScanEnumerator.Dispose()
         $Reader.ScanEnumerator = $null
