@@ -1,7 +1,7 @@
 ﻿# Portable regression checks for the local reader; no real Codex files are read.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
-. (Join-Path (Split-Path $PSScriptRoot -Parent) 'CodexPill.Core.ps1')
+. (Join-Path (Split-Path $PSScriptRoot -Parent) 'Riserva.Core.ps1')
 $testRoot = Join-Path ([IO.Path]::GetTempPath()) ('CodexPill-tests-' + [guid]::NewGuid().ToString('N'))
 $encoding = New-Object Text.UTF8Encoding $false
 $passed = 0

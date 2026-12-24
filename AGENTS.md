@@ -1,4 +1,4 @@
-# Consignes Codex - Codex Pill
+# Consignes Codex - Riserva
 
 <!-- CODEX-COMMON:BEGIN -->
 # Consignes communes — Projets IA

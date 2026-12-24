@@ -1,4 +1,4 @@
-﻿# Claude Code statusLine integration. Dot-source ClaudePill.Core.ps1 first.
+﻿# Claude Code statusLine integration. Dot-source Riserva.Claude.ps1 first.
 # No automatic setup: the app calls Enable only after the user selects it.
 
 function Write-CLPJsonAtomic {
@@ -21,9 +21,10 @@ function Enable-ClaudePillIntegration {
         return [pscustomobject]@{ Status = 'ExistingStatusLine'; Message = 'Une barre de statut existe deja. Une confirmation est necessaire pour la sauvegarder et la remplacer.'; SettingsPath = $state.SettingsPath }
     }
     $integrationDirectory = Join-Path $ClaudeHome 'codex-pill'
-    $receiverSource = Join-Path $PSScriptRoot 'ClaudePill.StatusLine.ps1'
-    if (-not [IO.File]::Exists($receiverSource)) { throw 'Le collecteur ClaudePill.StatusLine.ps1 est manquant.' }
+    $receiverSource = Join-Path $PSScriptRoot 'Riserva.ClaudeStatusLine.ps1'
+    if (-not [IO.File]::Exists($receiverSource)) { throw 'Le collecteur Riserva.ClaudeStatusLine.ps1 est manquant.' }
     [void][IO.Directory]::CreateDirectory($integrationDirectory)
+    # Nom historique conservé : les liaisons déjà actives pointent vers ce fichier.
     $receiverTarget = Join-Path $integrationDirectory 'ClaudePill.StatusLine.ps1'
     # EncodedCommand avoids shell-dependent quoting rules for spaces, apostrophes
     # and dollar signs in Windows paths (Git Bash or PowerShell may invoke it).

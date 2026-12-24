@@ -2,7 +2,7 @@
 # Integration test: the actual background worker, with synthetic local journals.
 $ErrorActionPreference = 'Stop'
 $packageDirectory = Split-Path -Parent $PSScriptRoot
-$mainPath = Join-Path $packageDirectory 'codex-pill.ps1'
+$mainPath = Join-Path $packageDirectory 'Riserva.ps1'
 $parseTokens = $null; $parseErrors = $null
 $syntaxTree = [Management.Automation.Language.Parser]::ParseFile($mainPath, [ref]$parseTokens, [ref]$parseErrors)
 if ($parseErrors.Count -gt 0) { throw 'Main script does not parse.' }

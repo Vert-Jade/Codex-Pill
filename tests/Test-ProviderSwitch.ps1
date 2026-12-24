@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 $packageDirectory = Split-Path -Parent $PSScriptRoot
 $tokens = $null; $errors = $null
-$ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $packageDirectory 'codex-pill.ps1'), [ref]$tokens, [ref]$errors)
+$ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $packageDirectory 'Riserva.ps1'), [ref]$tokens, [ref]$errors)
 if ($errors.Count) { throw 'The main script does not parse.' }
 foreach ($functionName in @('Start-PillReader','Stop-PillReader')) {
     $definition = $ast.FindAll({ param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $functionName }, $false) | Select-Object -First 1

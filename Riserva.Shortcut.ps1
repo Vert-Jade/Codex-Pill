@@ -8,8 +8,8 @@ $shellObject = $null
 $linkObject = $null
 try {
     if ($env:OS -ne 'Windows_NT') { throw 'Ce raccourci est destine a Windows.' }
-    $launchPath = Join-Path $PSScriptRoot 'CodexPill.Launch.ps1'
-    $iconPath = Join-Path $PSScriptRoot 'assets\CodexPill.ico'
+    $launchPath = Join-Path $PSScriptRoot 'Riserva.Launch.ps1'
+    $iconPath = Join-Path $PSScriptRoot 'assets\Riserva.ico'
     $powerShellPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     foreach ($requiredPath in @($launchPath, $iconPath, $powerShellPath)) {
         if (-not [IO.File]::Exists($requiredPath)) { throw ('Fichier introuvable : ' + $requiredPath + '. Extrais tout le ZIP avant de creer le raccourci.') }
@@ -19,7 +19,7 @@ try {
     if ([string]::IsNullOrWhiteSpace($desktopPath) -or -not [IO.Directory]::Exists($desktopPath)) {
         throw 'Le dossier Bureau de cet utilisateur est introuvable.'
     }
-    $shortcutPath = Join-Path $desktopPath 'Sablier.lnk'
+    $shortcutPath = Join-Path $desktopPath 'Riserva.lnk'
     $shellObject = New-Object -ComObject WScript.Shell
     $linkObject = $shellObject.CreateShortcut($shortcutPath)
     $linkObject.TargetPath = $powerShellPath
@@ -27,17 +27,17 @@ try {
     $linkObject.WorkingDirectory = $PSScriptRoot
     $linkObject.IconLocation = $iconPath + ',0'
     $linkObject.WindowStyle = 7
-    $linkObject.Description = 'Sablier - suivi des quotas'
+    $linkObject.Description = 'Riserva - suivi des quotas'
     $linkObject.Save()
     if (-not [IO.File]::Exists($shortcutPath)) { throw 'Windows n''a pas confirme la creation du raccourci.' }
     Add-Type -AssemblyName System.Windows.Forms
-    [void][Windows.Forms.MessageBox]::Show("Le raccourci Sablier est pret sur ton Bureau.`r`n`r`nIl utilise le logo du programme et demarre le widget sans fenetre de commande.`r`n`r`nConserve ce dossier a sa place. Si tu le deplaces, relance Creer raccourci bureau.cmd.", 'Sablier', [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Information)
+    [void][Windows.Forms.MessageBox]::Show("Le raccourci Riserva est pret sur ton Bureau.`r`n`r`nIl utilise le logo du programme et demarre le widget sans fenetre de commande.`r`n`r`nConserve ce dossier a sa place. Si tu le deplaces, relance Creer raccourci bureau.cmd.", 'Riserva', [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Information)
 } catch {
     $shortcutExitCode = 1
     $failureMessage = "Le raccourci n'a pas pu etre cree.`r`n`r`n" + $_.Exception.Message
     try {
         Add-Type -AssemblyName System.Windows.Forms
-        [void][Windows.Forms.MessageBox]::Show($failureMessage, 'Sablier', [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Error)
+        [void][Windows.Forms.MessageBox]::Show($failureMessage, 'Riserva', [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Error)
     } catch { [Console]::Error.WriteLine($failureMessage) }
 } finally {
     if ($null -ne $linkObject) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($linkObject) }

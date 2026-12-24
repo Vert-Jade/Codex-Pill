@@ -1,15 +1,15 @@
 <div align="center">
 
-# Sablier
+# Riserva
 
 **Vos quotas Codex et Claude restants, toujours sous les yeux.**
 
 Un widget de bureau discret pour Windows qui affiche en permanence ce qu'il vous reste
 sur la session de 5 heures et sur la semaine, sans ouvrir aucune application.
 
-*Anciennement Codex Pill.*
+*Anciennement Sablier, et Codex Pill avant.*
 
-[![Télécharger](https://img.shields.io/github/v/release/Vert-Jade/Codex-Pill?label=T%C3%A9l%C3%A9charger&color=6FD6B0&style=for-the-badge)](https://github.com/Vert-Jade/Codex-Pill/releases/latest)
+[![Télécharger](https://img.shields.io/github/v/release/Vert-Jade/Riserva?label=T%C3%A9l%C3%A9charger&color=6FD6B0&style=for-the-badge)](https://github.com/Vert-Jade/Riserva/releases/latest)
 &nbsp;
 ![Windows 10 et 11](https://img.shields.io/badge/Windows-10%20%C2%B7%2011-2B2D33?style=for-the-badge&logo=windows)
 &nbsp;
@@ -17,19 +17,19 @@ sur la session de 5 heures et sur la semaine, sans ouvrir aucune application.
 
 <br>
 
-![Sablier : la pastille et son panneau de détails](docs/apercu.png)
+![Riserva : la pastille et son panneau de détails](docs/apercu.png)
 
 </div>
 
 ---
 
-## Pourquoi Sablier ?
+## Pourquoi Riserva ?
 
 Les abonnements Codex et Claude limitent l'usage par fenêtres glissantes : une **session
 de 5 heures** et une **limite hebdomadaire**. Savoir où vous en êtes oblige d'ouvrir une
 page, de taper `/usage` ou d'attendre le message « limite atteinte » au pire moment.
 
-Sablier place une petite pastille dans un coin de l'écran. Un coup d'œil suffit pour
+Riserva place une petite pastille dans un coin de l'écran. Un coup d'œil suffit pour
 savoir ce qu'il vous reste et quand le compteur repart à zéro.
 
 ## Fonctionnalités
@@ -73,15 +73,15 @@ quota devient bas.*
 
 ## Installation
 
-1. Téléchargez **`Codex-Pill-x.y.z.zip`** depuis la
-   [dernière version](https://github.com/Vert-Jade/Codex-Pill/releases/latest).
+1. Téléchargez **`Riserva-x.y.z.zip`** depuis la
+   [dernière version](https://github.com/Vert-Jade/Riserva/releases/latest).
 2. Extrayez **tout** le ZIP dans un dossier que vous conserverez, par exemple
-   `Documents\Sablier`. Ne lancez pas les fichiers depuis l'intérieur du ZIP.
-3. Double-cliquez sur **`Creer raccourci bureau.cmd`** : un raccourci « Sablier » avec
+   `Documents\Riserva`. Ne lancez pas les fichiers depuis l'intérieur du ZIP.
+3. Double-cliquez sur **`Creer raccourci bureau.cmd`** : un raccourci « Riserva » avec
    son logo apparaît sur le Bureau, OneDrive compris.
 4. Lancez le raccourci.
 
-> Pour mettre à jour, quittez l'ancienne version (clic droit › Quitter Sablier), puis
+> Pour mettre à jour, quittez l'ancienne version (clic droit › Quitter Riserva), puis
 > remplacez les fichiers du dossier. Vos préférences sont conservées.
 
 **Configuration requise** : Windows 10 ou 11, avec Codex et/ou Claude Code utilisés sur ce PC.
@@ -104,14 +104,14 @@ Choisissez l'IA à suivre en haut du panneau. Ce choix est mémorisé.
 
 ### Codex
 
-Sablier lit les journaux de session que Codex écrit sur votre PC
+Riserva lit les journaux de session que Codex écrit sur votre PC
 (`%USERPROFILE%\.codex\sessions`, ou `CODEX_HOME` s'il est défini), **en lecture seule et
 sans réseau**. Les valeurs sont les dernières mesures de quota présentes dans ces
 journaux. Une mesure ancienne est signalée comme telle.
 
 ### Claude
 
-Il n'y a rien à configurer. Sablier interroge toutes les 60 secondes le service d'usage
+Il n'y a rien à configurer. Riserva interroge toutes les 60 secondes le service d'usage
 de votre compte Claude, celui qu'utilise la commande `/usage` de Claude Code. Il réutilise
 pour cela la connexion déjà enregistrée par Claude Code sur ce PC
 (`%USERPROFILE%\.claude\.credentials.json`) :
@@ -132,31 +132,31 @@ En option, le menu propose d'activer la **barre de statut officielle** de Claude
 terminal. Elle sert de seconde source, et la mesure la plus récente des deux l'emporte.
 Détails : [`docs/Suivi-Claude-Code.txt`](docs/Suivi-Claude-Code.txt).
 
-> Sablier ne déduit jamais un quota à partir des tokens. Une valeur inconnue s'affiche
+> Riserva ne déduit jamais un quota à partir des tokens. Une valeur inconnue s'affiche
 > « — », et une échéance passée n'est jamais transformée en « 100 % disponibles ».
 
 ## Dépannage
 
-- **Diagnostic** : lancez `Diagnostic Sablier.cmd`. Il vérifie les scripts, construit
+- **Diagnostic** : lancez `Diagnostic Riserva.cmd`. Il vérifie les scripts, construit
   l'interface et lit les données, sans démarrer un second widget.
-- **Journal** : `%APPDATA%\CodexPill\error.log` (clic droit › Ouvrir le journal des erreurs).
-- **Préférences** : `%APPDATA%\CodexPill\settings.json`.
-- **Arrêter** : clic droit › Quitter, ou `Arreter Sablier.vbs`.
+- **Journal** : `%APPDATA%\Riserva\error.log` (clic droit › Ouvrir le journal des erreurs).
+- **Préférences** : `%APPDATA%\Riserva\settings.json`.
+- **Arrêter** : clic droit › Quitter, ou `Arreter Riserva.vbs`.
 - **Pastille introuvable** : clic droit sur l'icône de notification › Replacer en haut à
   droite.
 
 ## Structure du projet
 
 ```
-codex-pill.ps1                Programme principal (fenêtres, lecteur en arrière-plan)
-CodexPill.Ui.ps1              Interface WPF : pastille, panneau, menus
-CodexPill.Core.ps1            Lecture des journaux Codex
-ClaudePill.Core.ps1           Lecture du compte Claude et de l'activité locale
-ClaudePill.Integration.ps1    Activation de la barre de statut Claude Code (option)
-ClaudePill.StatusLine.ps1     Collecteur appelé par Claude Code (option)
-CodexPill.Tray.ps1            Icône de la zone de notification
-Lancer / Arreter / Diagnostic Lanceurs .vbs et .cmd
-tests/                        Tests automatisés
+Riserva.ps1                     Programme principal (fenêtres, lecteur en arrière-plan)
+Riserva.Ui.ps1                  Interface WPF : pastille, panneau, menus
+Riserva.Core.ps1                Lecture des journaux Codex
+Riserva.Claude.ps1              Lecture du compte Claude et de l'activité locale
+Riserva.ClaudeIntegration.ps1   Activation de la barre de statut Claude Code (option)
+Riserva.ClaudeStatusLine.ps1    Collecteur appelé par Claude Code (option)
+Riserva.Tray.ps1                Icône de la zone de notification
+Lancer / Arreter / Diagnostic   Lanceurs .vbs et .cmd
+tests/                          Tests automatisés
 ```
 
 ## Tests
@@ -176,6 +176,6 @@ réseau.
 Code source sous [licence MIT](LICENSE) : libre et gratuit, y compris pour le modifier et
 le redistribuer.
 
-Sablier est un outil indépendant, sans lien avec OpenAI ni Anthropic. Les logos OpenAI
+Riserva est un outil indépendant, sans lien avec OpenAI ni Anthropic. Les logos OpenAI
 et Claude servent uniquement à identifier le service suivi et restent la propriété de
 leurs titulaires ([sources](assets/providers/Sources.txt)).

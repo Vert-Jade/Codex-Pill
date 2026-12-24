@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 <#
-  Sablier control process. No network access and no broad PowerShell kill.
+  Riserva control process. No network access and no broad PowerShell kill.
   Force-stop requires a live process handle, exact script argument and start time.
 #>
 [CmdletBinding()]
@@ -12,11 +12,15 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $controlRoot = $PSScriptRoot
-$mainScript = [IO.Path]::GetFullPath((Join-Path $controlRoot 'codex-pill.ps1'))
-$appDirectory = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Sablier'
-# Tant que Sablier n'a pas été relancé, ses réglages sont encore dans l'ancien dossier de Codex Pill.
-$legacyAppDirectory = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'CodexPill'
-if (-not [IO.Directory]::Exists($appDirectory) -and [IO.Directory]::Exists($legacyAppDirectory)) { $appDirectory = $legacyAppDirectory }
+$mainScript = [IO.Path]::GetFullPath((Join-Path $controlRoot 'Riserva.ps1'))
+$appDirectory = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Riserva'
+# Tant que Riserva n'a pas été relancé, ses réglages sont encore dans le dossier d'un ancien nom.
+if (-not [IO.Directory]::Exists($appDirectory)) {
+    foreach ($legacyName in @('Sablier','CodexPill')) {
+        $legacyAppDirectory = Join-Path ([Environment]::GetFolderPath('ApplicationData')) $legacyName
+        if ([IO.Directory]::Exists($legacyAppDirectory)) { $appDirectory = $legacyAppDirectory; break }
+    }
+}
 $instancePath = Join-Path $appDirectory 'instance.json'
 $errorLog = Join-Path $appDirectory 'error.log'
 $windowsPowerShell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
@@ -100,7 +104,7 @@ function Get-ProcessProof {
         if ($null -eq $record -or $record.Name -ine 'powershell.exe') { $process.Dispose(); return $null }
         $actualScript = Get-ScriptArgument -CommandLine $record.CommandLine
         if (-not (Test-SamePath $actualScript $ExpectedScriptPath)) { $process.Dispose(); return $null }
-        if ([IO.Path]::GetFileName($actualScript) -ine 'codex-pill.ps1') { $process.Dispose(); return $null }
+        if ([IO.Path]::GetFileName($actualScript) -ine 'Riserva.ps1') { $process.Dispose(); return $null }
         if (-not [string]::IsNullOrWhiteSpace($ExpectedStartTimeUtc)) {
             $expected = [DateTimeOffset]::Parse($ExpectedStartTimeUtc, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind)
             if ([Math]::Abs(($started - $expected.UtcDateTime).TotalMilliseconds) -gt 1) { $process.Dispose(); return $null }
@@ -151,7 +155,7 @@ function Get-LegacyCandidates {
     foreach ($record in $records) {
         if ([int]$record.ProcessId -eq $PID) { continue }
         $candidatePath = Get-ScriptArgument $record.CommandLine
-        if (-not $candidatePath -or [IO.Path]::GetFileName($candidatePath) -ine 'codex-pill.ps1') { continue }
+        if (-not $candidatePath -or [IO.Path]::GetFileName($candidatePath) -ine 'Riserva.ps1') { continue }
         if ($ExactScriptPath -and -not (Test-SamePath $candidatePath $ExactScriptPath)) { continue }
         $proof = Get-ProcessProof -TargetProcessId ([int]$record.ProcessId) -ExpectedScriptPath $candidatePath
         if ($null -eq $proof) { continue }
@@ -189,11 +193,11 @@ function Invoke-Stop {
     }
     if ($proof) {
         Stop-ProvenProcess -Proof $proof -StopWasSignaled $signaled
-        Write-ControlMessage 'Sablier est ferme.'
+        Write-ControlMessage 'Riserva est ferme.'
         return
     }
     if ($signaled) {
-        Write-ControlMessage 'Demande de fermeture envoyee a Sablier.'
+        Write-ControlMessage 'Demande de fermeture envoyee a Riserva.'
         return
     }
     # This compatibility path only accepts the exact script beside this launcher.
@@ -201,14 +205,14 @@ function Invoke-Stop {
     $legacy = @(Get-LegacyCandidates -ExactScriptPath $mainScript)
     foreach ($old in $legacy) { Stop-ProvenProcess -Proof $old -StopWasSignaled $false }
     if ($legacy.Count -gt 0) { Write-ControlMessage 'Ancienne instance de ce dossier fermee.' }
-    else { Write-ControlMessage 'Aucune instance de Sablier active dans ce dossier.' }
+    else { Write-ControlMessage 'Aucune instance de Riserva active dans ce dossier.' }
 }
 
 function Invoke-LegacyCleanup {
     $candidates = @(Get-LegacyCandidates)
     if ($candidates.Count -eq 0) { Write-ControlMessage 'Aucune ancienne instance trouvee.'; return }
     try {
-        Write-Host 'Anciennes instances detectees (chemin exact de codex-pill.ps1) :' -ForegroundColor Cyan
+        Write-Host 'Anciennes instances detectees (chemin exact de Riserva.ps1) :' -ForegroundColor Cyan
         for ($index = 0; $index -lt $candidates.Count; $index++) {
             $candidate = $candidates[$index]
             Write-Host ('  {0}. PID {1} - {2}' -f ($index + 1), $candidate.ProcessId, $candidate.ScriptPath)
@@ -235,7 +239,7 @@ function Invoke-LegacyCleanup {
 }
 
 function Invoke-Diagnostic {
-    Write-Host 'SABLIER - DIAGNOSTIC' -ForegroundColor Cyan
+    Write-Host 'RISERVA - DIAGNOSTIC' -ForegroundColor Cyan
     Write-Host ('Dossier : {0}' -f $controlRoot)
     Write-Host ('PowerShell : {0} / {1} bits / {2}' -f $PSVersionTable.PSVersion, ([IntPtr]::Size * 8), [Threading.Thread]::CurrentThread.ApartmentState)
     Write-Host ('Parametres et erreurs : {0}' -f $appDirectory)
@@ -265,7 +269,7 @@ function Invoke-Diagnostic {
         Get-Content -LiteralPath $errorLog -Encoding UTF8 -Tail 20
     }
     if ($syntaxFailed) { throw 'Une erreur de syntaxe empeche le lancement.' }
-    if (-not [IO.File]::Exists($mainScript)) { throw 'Le fichier codex-pill.ps1 est manquant.' }
+    if (-not [IO.File]::Exists($mainScript)) { throw 'Le fichier Riserva.ps1 est manquant.' }
     Write-Host ''
     Write-Host 'Verification de l''application et de ses donnees locales :' -ForegroundColor Cyan
     & $windowsPowerShell -NoLogo -NoProfile -NonInteractive -STA -ExecutionPolicy Bypass -File $mainScript -Diagnostic

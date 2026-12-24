@@ -116,7 +116,7 @@ function Invoke-ClaudePillUsageRequest {
     try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
     $request = [Net.HttpWebRequest][Net.WebRequest]::Create($script:ClaudePillUsageEndpoint)
     $request.Method = 'GET'; $request.Timeout = 8000; $request.ReadWriteTimeout = 8000
-    $request.Accept = 'application/json'; $request.UserAgent = 'codex-pill'
+    $request.Accept = 'application/json'; $request.UserAgent = 'riserva'
     $request.Headers['Authorization'] = 'Bearer ' + $Token
     $request.Headers['anthropic-beta'] = 'oauth-2025-04-20'
     $response = $null
@@ -139,7 +139,7 @@ function Invoke-ClaudePillTokenRequest {
     try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
     $request = [Net.HttpWebRequest][Net.WebRequest]::Create($script:ClaudePillTokenEndpoint)
     $request.Method = 'POST'; $request.Timeout = 15000; $request.ReadWriteTimeout = 15000
-    $request.ContentType = 'application/json'; $request.Accept = 'application/json'; $request.UserAgent = 'codex-pill'
+    $request.ContentType = 'application/json'; $request.Accept = 'application/json'; $request.UserAgent = 'riserva'
     $payload = [Text.UTF8Encoding]::new($false).GetBytes(($Body | ConvertTo-Json -Compress))
     $request.ContentLength = $payload.Length
     $requestStream = $request.GetRequestStream()

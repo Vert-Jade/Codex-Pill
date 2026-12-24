@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 <#
-  Start Sablier without attaching a console to the widget process.
+  Start Riserva without attaching a console to the widget process.
   This bootstrap exits immediately after launching the independent child.
 #>
 [CmdletBinding()]
@@ -10,11 +10,11 @@ $ErrorActionPreference = 'Stop'
 $launchExitCode = 0
 $launchedProcess = $null
 try {
-    if ($env:OS -ne 'Windows_NT') { throw 'Sablier est une application Windows.' }
-    $mainScriptPath = Join-Path $PSScriptRoot 'codex-pill.ps1'
+    if ($env:OS -ne 'Windows_NT') { throw 'Riserva est une application Windows.' }
+    $mainScriptPath = Join-Path $PSScriptRoot 'Riserva.ps1'
     $windowsPowerShellPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     if (-not [IO.File]::Exists($mainScriptPath)) {
-        throw 'codex-pill.ps1 est introuvable. Extrais tout le ZIP dans le meme dossier.'
+        throw 'Riserva.ps1 est introuvable. Extrais tout le ZIP dans le meme dossier.'
     }
     if (-not [IO.File]::Exists($windowsPowerShellPath)) {
         throw 'Windows PowerShell est introuvable sur cet ordinateur.'
@@ -28,13 +28,13 @@ try {
     # preserves spaces and apostrophes without passing source text to -Command.
     $startInfo.Arguments = '-NoLogo -NoProfile -NonInteractive -STA -ExecutionPolicy Bypass -File "' + $mainScriptPath + '"'
     $launchedProcess = [Diagnostics.Process]::Start($startInfo)
-    if ($null -eq $launchedProcess) { throw 'Le processus Sablier n''a pas pu etre cree.' }
+    if ($null -eq $launchedProcess) { throw 'Le processus Riserva n''a pas pu etre cree.' }
 } catch {
     $launchExitCode = 1
-    $errorMessage = "Le lancement de Sablier a echoue.`r`n`r`n" + $_.Exception.Message + "`r`n`r`nLance Diagnostic Sablier.cmd pour afficher les details."
+    $errorMessage = "Le lancement de Riserva a echoue.`r`n`r`n" + $_.Exception.Message + "`r`n`r`nLance Diagnostic Riserva.cmd pour afficher les details."
     try {
         Add-Type -AssemblyName System.Windows.Forms
-        [void][Windows.Forms.MessageBox]::Show($errorMessage, 'Sablier', [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Error)
+        [void][Windows.Forms.MessageBox]::Show($errorMessage, 'Riserva', [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Error)
     } catch {
         [Console]::Error.WriteLine($errorMessage)
     }

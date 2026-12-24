@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 <#
-Sablier 2.3 - widget de bureau Windows (anciennement Codex Pill).
+Riserva 2.4 - widget de bureau Windows (anciennement Sablier, et Codex Pill avant).
 Codex : journaux locaux en lecture seule. Claude : service d'usage du compte
 (comme /usage), avec la connexion locale de Claude Code, jamais copiée.
 Aucune installation de paquet ni droit administrateur.
@@ -13,7 +13,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$script:PillVersion = '2.3.0'
+$script:PillVersion = '2.4.0'
 $script:PillScriptPath = $PSCommandPath
 $script:PillDirectory = $PSScriptRoot
 $script:PillDemoMode = [bool]$Demo
@@ -143,7 +143,7 @@ namespace CodexPill {
             Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
             Console.SetError(new StreamWriter(Console.OpenStandardError()) { AutoFlush = true });
             Console.SetIn(new StreamReader(Console.OpenStandardInput()));
-            SetConsoleTitle("Sablier - Fenetre de commande");
+            SetConsoleTitle("Riserva - Fenetre de commande");
             // SW_SHOWNOACTIVATE. The return value is the PREVIOUS visibility,
             // not a success flag. A newly allocated console is already shown.
             if (handle != IntPtr.Zero) ShowWindow(handle, 4);
@@ -162,10 +162,10 @@ function Set-PillConsoleHidden {
         [CodexPill.NativeConsole]::Hide()
     } else {
         [CodexPill.NativeConsole]::Show()
-        [Console]::WriteLine(('Sablier ' + $script:PillVersion))
+        [Console]::WriteLine(('Riserva ' + $script:PillVersion))
         [Console]::WriteLine('Le widget reste actif. Pour masquer cette fenetre :')
         [Console]::WriteLine('clic droit sur la pastille > Masquer la fenetre de commande.')
-        [Console]::WriteLine('Pour quitter : clic droit sur la pastille > Quitter Sablier.')
+        [Console]::WriteLine('Pour quitter : clic droit sur la pastille > Quitter Riserva.')
         [Console]::WriteLine(('Journal : ' + (Join-Path $script:PillStateDirectory 'error.log')))
     }
     # Update the preference only after the native operation succeeded.
@@ -225,7 +225,7 @@ function Enable-PillClaudeTracking {
     try {
         $result = Enable-ClaudePillIntegration -ClaudeHome $script:PillClaudeHome
         if ($result.Status -eq 'ExistingStatusLine') {
-            $question = "Claude Code possède déjà une ligne de statut personnalisée. La sauvegarder et la remplacer par le suivi Sablier ? Vous pourrez la restaurer avec « Désactiver le suivi Claude Code »."
+            $question = "Claude Code possède déjà une ligne de statut personnalisée. La sauvegarder et la remplacer par le suivi Riserva ? Vous pourrez la restaurer avec « Désactiver le suivi Claude Code »."
             $answer = [Windows.MessageBox]::Show($question, 'Suivi Claude Code', [Windows.MessageBoxButton]::YesNo, [Windows.MessageBoxImage]::Question)
             if ($answer -ne [Windows.MessageBoxResult]::Yes) { return }
             $result = Enable-ClaudePillIntegration -ClaudeHome $script:PillClaudeHome -ReplaceExisting
@@ -259,11 +259,11 @@ function Set-PillStartup {
         $shellObject = New-Object -ComObject WScript.Shell
         $shortcutObject = $shellObject.CreateShortcut($script:PillStartupLink)
         $shortcutObject.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-        $shortcutObject.Arguments = '-NoLogo -NoProfile -NonInteractive -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $script:PillDirectory 'CodexPill.Launch.ps1') + '"'
+        $shortcutObject.Arguments = '-NoLogo -NoProfile -NonInteractive -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $script:PillDirectory 'Riserva.Launch.ps1') + '"'
         $shortcutObject.WorkingDirectory = $script:PillDirectory
         $shortcutObject.WindowStyle = 7
-        $shortcutObject.Description = 'Sablier - quotas Claude et Codex'
-        $shortcutIconPath = Join-Path $script:PillDirectory 'assets\CodexPill.ico'
+        $shortcutObject.Description = 'Riserva - quotas Claude et Codex'
+        $shortcutIconPath = Join-Path $script:PillDirectory 'assets\Riserva.ico'
         if (Test-Path -LiteralPath $shortcutIconPath) { $shortcutObject.IconLocation = $shortcutIconPath + ',0' }
         $shortcutObject.Save()
     } finally {
@@ -287,7 +287,7 @@ function Select-PillSource {
         if ($pickerObject.ShowDialog() -eq [Windows.Forms.DialogResult]::OK) {
             $selectedFolder = $pickerObject.SelectedPath
             if (-not $isClaude -and -not (Test-Path -LiteralPath (Join-Path $selectedFolder 'sessions') -PathType Container)) {
-                [void][Windows.MessageBox]::Show('Ce dossier ne contient pas de sous-dossier sessions. Sélectionne le dossier .codex utilisé par Codex.', 'Sablier')
+                [void][Windows.MessageBox]::Show('Ce dossier ne contient pas de sous-dossier sessions. Sélectionne le dossier .codex utilisé par Codex.', 'Riserva')
                 return
             }
             if ($isClaude) {
@@ -324,7 +324,7 @@ function New-PillDemoSnapshot {
         Activity = @(
             [pscustomobject]@{ Project = 'Projet web'; SessionId = 'demo-1'; LastActivity = $demoNow.AddMinutes(-2); TotalTokens = 124800 },
             [pscustomobject]@{ Project = 'Application'; SessionId = 'demo-2'; LastActivity = $demoNow.AddMinutes(-24); TotalTokens = 67200 },
-            [pscustomobject]@{ Project = 'Sablier'; SessionId = 'demo-3'; LastActivity = $demoNow.AddMinutes(-48); TotalTokens = 31800 }
+            [pscustomobject]@{ Project = 'Riserva'; SessionId = 'demo-3'; LastActivity = $demoNow.AddMinutes(-48); TotalTokens = 31800 }
         )
     }
 }
@@ -342,8 +342,8 @@ function Start-PillReader {
         $ErrorActionPreference = 'Stop'
         $readerState = $null; $activeProvider = ''; $activeHome = ''
         try {
-            . (Join-Path $PackageDirectory 'CodexPill.Core.ps1')
-            . (Join-Path $PackageDirectory 'ClaudePill.Core.ps1')
+            . (Join-Path $PackageDirectory 'Riserva.Core.ps1')
+            . (Join-Path $PackageDirectory 'Riserva.Claude.ps1')
             while (-not $SharedState.Exiting) {
                 try {
                     $requestedProvider = [string]$SharedState.Provider
@@ -420,37 +420,41 @@ function Stop-PillReader {
 }
 
 try {
-    if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw 'Sablier est une application Windows (WPF). Les tests du lecteur sont multiplateformes.' }
-    $script:PillStateDirectory = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Sablier'
-    # Le programme s'appelait Codex Pill : on reprend son dossier de réglages tel quel.
-    # Si le déplacement échoue (fichier verrouillé), on continue avec l'ancien dossier.
-    $legacyStateDirectory = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'CodexPill'
-    if (-not [IO.Directory]::Exists($script:PillStateDirectory) -and [IO.Directory]::Exists($legacyStateDirectory)) {
-        try { [IO.Directory]::Move($legacyStateDirectory, $script:PillStateDirectory) } catch { $script:PillStateDirectory = $legacyStateDirectory }
+    if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw 'Riserva est une application Windows (WPF). Les tests du lecteur sont multiplateformes.' }
+    $script:PillStateDirectory = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Riserva'
+    # Le programme s'appelait Sablier, et Codex Pill avant : on reprend le dossier de réglages
+    # le plus récent tel quel. Si le déplacement échoue (fichier verrouillé), on continue avec lui.
+    if (-not [IO.Directory]::Exists($script:PillStateDirectory)) {
+        foreach ($legacyName in @('Sablier','CodexPill')) {
+            $legacyStateDirectory = Join-Path ([Environment]::GetFolderPath('ApplicationData')) $legacyName
+            if (-not [IO.Directory]::Exists($legacyStateDirectory)) { continue }
+            try { [IO.Directory]::Move($legacyStateDirectory, $script:PillStateDirectory) } catch { $script:PillStateDirectory = $legacyStateDirectory }
+            break
+        }
     }
     [void][IO.Directory]::CreateDirectory($script:PillStateDirectory)
     $script:PillSettingsPath = Join-Path $script:PillStateDirectory 'settings.json'
     $script:PillInstancePath = Join-Path $script:PillStateDirectory 'instance.json'
-    $script:PillStartupLink = Join-Path ([Environment]::GetFolderPath('Startup')) 'Sablier.lnk'
+    $script:PillStartupLink = Join-Path ([Environment]::GetFolderPath('Startup')) 'Riserva.lnk'
     $script:PillSettings = Read-PillSettings
     $script:PillCodexHome = Resolve-PillCodexHome $CodexHomePath
     $script:PillClaudeHome = Resolve-PillClaudeHome
-    foreach ($requiredFile in @('CodexPill.Core.ps1','CodexPill.Ui.ps1','CodexPill.Launch.ps1','CodexPill.Tray.ps1','ClaudePill.Core.ps1','ClaudePill.Integration.ps1','ClaudePill.StatusLine.ps1')) {
+    foreach ($requiredFile in @('Riserva.Core.ps1','Riserva.Ui.ps1','Riserva.Launch.ps1','Riserva.Tray.ps1','Riserva.Claude.ps1','Riserva.ClaudeIntegration.ps1','Riserva.ClaudeStatusLine.ps1')) {
         if (-not (Test-Path -LiteralPath (Join-Path $script:PillDirectory $requiredFile) -PathType Leaf)) { throw ('Fichier manquant : ' + $requiredFile + ". Extrais toute l’archive dans le même dossier.") }
     }
-    . (Join-Path $script:PillDirectory 'ClaudePill.Core.ps1')
-    . (Join-Path $script:PillDirectory 'ClaudePill.Integration.ps1')
+    . (Join-Path $script:PillDirectory 'Riserva.Claude.ps1')
+    . (Join-Path $script:PillDirectory 'Riserva.ClaudeIntegration.ps1')
     Refresh-PillClaudeIntegration
-    if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') { throw 'Le mode STA est nécessaire. Utilise Lancer Sablier.vbs ou Lancer Sablier.cmd.' }
+    if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') { throw 'Le mode STA est nécessaire. Utilise Lancer Riserva.vbs ou Lancer Riserva.cmd.' }
 
     if ($Diagnostic) {
-        Write-Output ('Sablier ' + $script:PillVersion)
+        Write-Output ('Riserva ' + $script:PillVersion)
         Write-Output ('PowerShell : ' + $PSVersionTable.PSVersion + ' / ' + [IntPtr]::Size * 8 + ' bits')
         Write-Output ('Fournisseur : ' + $script:PillSettings.Provider)
         Write-Output ('Dossier Codex : ' + $script:PillCodexHome)
         Write-Output ('Dossier Claude : ' + $script:PillClaudeHome)
         Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
-        . (Join-Path $script:PillDirectory 'CodexPill.Ui.ps1')
+        . (Join-Path $script:PillDirectory 'Riserva.Ui.ps1')
         $diagnosticUi = New-PillUi
         $script:PillUi = $diagnosticUi
         $script:PillDemoMode = $true
@@ -469,7 +473,7 @@ try {
             Write-Output ('Barre de statut Claude Code : ' + $script:PillClaudeIntegration.Status)
             Write-Output ('Source des quotas Claude : ' + $diagnosticSnapshot.Source + ' ' + $diagnosticSnapshot.ApiError + ' ' + $diagnosticSnapshot.Plan)
         } else {
-            . (Join-Path $script:PillDirectory 'CodexPill.Core.ps1')
+            . (Join-Path $script:PillDirectory 'Riserva.Core.ps1')
             $diagnosticReader = New-CodexPillReader -CodexHome $script:PillCodexHome
             Update-CodexPillReader -Reader $diagnosticReader -ForceScan | Out-Null
             $diagnosticSnapshot = Get-CodexPillSnapshot -Reader $diagnosticReader
@@ -492,18 +496,18 @@ try {
         $script:PillShowSignal = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::AutoReset, ('Local\CodexPill.Show.' + $userSid))
         try { Set-PillConsoleHidden -Hidden ([bool]$script:PillSettings.HideConsole) }
         catch { Write-PillLog $_; $script:PillSettings.HideConsole = $false }
-        # Raccourci de démarrage de l'ancien nom (Codex Pill) : remplacé par celui de Sablier.
-        $legacyStartupLink = Join-Path ([Environment]::GetFolderPath('Startup')) 'Codex Pill.lnk'
-        if (Test-Path -LiteralPath $legacyStartupLink) {
-            try { Set-PillStartup -Enabled $true; Remove-Item -LiteralPath $legacyStartupLink -Force } catch { Write-PillLog $_ }
+        # Raccourcis de démarrage des anciens noms (Sablier, Codex Pill) : remplacés par celui de Riserva.
+        $legacyStartupLinks = @('Sablier.lnk','Codex Pill.lnk' | ForEach-Object { Join-Path ([Environment]::GetFolderPath('Startup')) $_ } | Where-Object { Test-Path -LiteralPath $_ })
+        if ($legacyStartupLinks.Count -gt 0) {
+            try { Set-PillStartup -Enabled $true; foreach ($legacyStartupLink in $legacyStartupLinks) { Remove-Item -LiteralPath $legacyStartupLink -Force } } catch { Write-PillLog $_ }
         }
         # Migrate only this widget's already-enabled startup shortcut.
         elseif (Test-Path -LiteralPath $script:PillStartupLink) {
             try { Set-PillStartup -Enabled $true } catch { Write-PillLog $_ }
         }
         Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
-        . (Join-Path $script:PillDirectory 'CodexPill.Ui.ps1')
-        . (Join-Path $script:PillDirectory 'CodexPill.Tray.ps1')
+        . (Join-Path $script:PillDirectory 'Riserva.Ui.ps1')
+        . (Join-Path $script:PillDirectory 'Riserva.Tray.ps1')
         $script:PillUi = New-PillUi
         Connect-PillUi
         $applicationObject = [Windows.Application]::new()
@@ -551,11 +555,11 @@ try {
     else {
         try {
             Add-Type -AssemblyName System.Windows.Forms
-            $errorNotice = "Sablier n’a pas pu démarrer.`r`n`r`n" + $startupError
+            $errorNotice = "Riserva n’a pas pu démarrer.`r`n`r`n" + $startupError
             if ($script:PillStateDirectory) { $errorNotice += "`r`n`r`nDétails : " + (Join-Path $script:PillStateDirectory 'error.log') }
-            $errorNotice += "`r`nLance Diagnostic Sablier.cmd pour vérifier le dossier."
-            [void][Windows.Forms.MessageBox]::Show($errorNotice, 'Sablier', [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Error)
-        } catch { Write-Output ('Sablier : ' + $startupError) }
+            $errorNotice += "`r`nLance Diagnostic Riserva.cmd pour vérifier le dossier."
+            [void][Windows.Forms.MessageBox]::Show($errorNotice, 'Riserva', [Windows.Forms.MessageBoxButtons]::OK, [Windows.Forms.MessageBoxIcon]::Error)
+        } catch { Write-Output ('Riserva : ' + $startupError) }
     }
 } finally {
     $script:PillExiting = $true

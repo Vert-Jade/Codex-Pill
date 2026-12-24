@@ -2,8 +2,8 @@
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 $packageRoot = Split-Path -Parent $PSScriptRoot
-. (Join-Path $packageRoot 'ClaudePill.Core.ps1')
-. (Join-Path $packageRoot 'ClaudePill.Integration.ps1')
+. (Join-Path $packageRoot 'Riserva.Claude.ps1')
+. (Join-Path $packageRoot 'Riserva.ClaudeIntegration.ps1')
 $fixtureRoot = Join-Path ([IO.Path]::GetTempPath()) ('claude-pill-test-' + [Guid]::NewGuid().ToString('N'))
 $testCount = 0
 function Assert-CLPTest {
@@ -18,7 +18,7 @@ function Invoke-TestCollector {
     try { $engine = $engineProcess.MainModule.FileName } finally { $engineProcess.Dispose() }
     $info = [Diagnostics.ProcessStartInfo]::new()
     $info.FileName = $engine
-    $info.Arguments = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $packageRoot 'ClaudePill.StatusLine.ps1') + '" -CacheDirectory "' + $CachePath + '"'
+    $info.Arguments = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $packageRoot 'Riserva.ClaudeStatusLine.ps1') + '" -CacheDirectory "' + $CachePath + '"'
     if ($EncodedCommand) { $info.Arguments = '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand ' + $EncodedCommand }
     $info.UseShellExecute = $false; $info.CreateNoWindow = $true
     $info.RedirectStandardInput = $true; $info.RedirectStandardOutput = $true; $info.RedirectStandardError = $true
